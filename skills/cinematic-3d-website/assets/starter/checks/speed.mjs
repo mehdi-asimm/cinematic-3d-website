@@ -1,0 +1,24 @@
+// npm run check speed   How long it takes to open, whether anything is prepared too late, and how hard the processor works.
+// The picture itself is drawn by the graphics chip, which only a real device can judge: use the "Test smoothness" button there.
+import { drag, homeReady, launch, noGpu, open, PAGES, serve, sheet, TOTAL } from './lib.mjs';
+
+let bad = 0; const say = (ok, text) => { if (!ok) bad++; console.log(`  ${ok ? 'ok ' : 'NO '} ${text}`); }, b = await launch(), s = await serve();
+{ // the opening, filmed: what the visitor sees in the first seconds
+  const p = await open(b, { w: 960, h: 540 }), frames = [], from = Date.now(); p.cdp.on('Page.screencastFrame', async (f) => { frames.push([Date.now() - from, Buffer.from(f.data, 'base64')]); await p.cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
+  await p.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70 }); await p.goto(`${s.url}/index.html`); await homeReady(p); await p.waitForTimeout(400); await p.cdp.send('Page.stopScreencast');
+  const pick = frames.filter((_, i) => i % Math.max(1, Math.ceil(frames.length / 28)) === 0); await sheet(b, 'opening.jpg', pick.map(([t, f]) => [`${(t / 1000).toFixed(1)} s`, f]), 7); await p.context().close(); }
+{ // every shader is ready before the page is shown
+  const p = await open(b, { w: 390, h: 664, touch: true }); await p.addInitScript(() => { window.links = 0; const P = WebGL2RenderingContext.prototype, link = P.linkProgram; P.linkProgram = function (x) { window.links++; return link.call(this, x); }; });
+  await p.goto(`${s.url}/index.html`); await homeReady(p); const r = await p.evaluate(async (total) => { const before = links, h = document.querySelector('main').offsetHeight; const late = [], all = [...site.marks]; for (let u = 0; u <= total - 100; u += 15) all.push(u); all.sort((a, b) => a - b); for (const u of [...all, ...[...all].reverse()]) { const n = links; site.view.still(u); if (links > n) late.push(Math.round(u)); } const i = site.view.renderer.info; return { before, late: links - before, at: late, textures: i.memory.textures, geometries: i.memory.geometries }; }, TOTAL);
+  say(r.late === 0, `${r.before} shaders prepared before opening, ${r.late} while scrolling${r.at.length ? ` (at ${r.at.join(', ')}). Each late one is a hitch: add that moment to views in world.js` : ''}`); await p.context().close(); }
+{ // the most each moment asks of the graphics chip
+  const p = await open(b, { w: 390, h: 664, touch: true }); await p.goto(`${s.url}/index.html`); await homeReady(p); const r = await p.evaluate((total) => { const { view } = site, i = view.renderer.info; i.autoReset = false; let calls = [0, 0], tris = [0, 0]; for (let u = 0; u <= total - 100; u += 20) { i.reset(); view.still(u); if (i.render.calls > calls[0]) calls = [i.render.calls, u]; if (i.render.triangles > tris[0]) tris = [i.render.triangles, u]; } return { calls, tris }; }, TOTAL);
+  say(r.calls[0] < 260 && r.tris[0] < 900000, `heaviest moments: ${r.calls[0]} draw calls (at ${r.calls[1]}), ${Math.round(r.tris[0] / 1000)}k triangles (at ${r.tris[1]}). Aim for under 260 and 900k`); await p.context().close(); }
+for (const page of ['index', ...PAGES()]) { // a thumb, on a processor four times slower
+  const home = page === 'index', p = await open(b, { w: 390, h: 664, touch: true, dpr: home ? 1 : 2 }); await p.goto(`${s.url}/~664-844/${page}.html`); if (home) await homeReady(p); else await p.waitForFunction(() => document.documentElement.classList.contains('ready')); await p.waitForTimeout(home ? 500 : 2600); await p.cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await p.evaluate((home) => { window.ft = []; let last = performance.now(); const f = (t) => { ft.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); if (home) { window.think = []; const r = site.view.world, draw = r.draw; r.draw = (a) => { const t = performance.now(); draw(a); think.push(performance.now() - t); }; } }, home);
+  for (let i = 0; i < (home ? 14 : 60); i++) { const end = await p.evaluate(() => scrollY >= document.documentElement.scrollHeight - innerHeight - 4); if (end) break; await drag(p, 200, 600, -470, 190); await p.waitForTimeout(240); }
+  const mid = (a) => [...a].sort((x, y) => x - y), r = await p.evaluate(() => ({ ft: ft.slice(5), think: window.think }));
+  if (home && noGpu) { const t = mid(r.think); console.log(`  --  homepage: this computer has no graphics chip, so its frame times mean nothing here (${t[t.length >> 1]?.toFixed(0)} ms to draw). Test on a real phone`); }
+  else { const d = mid(r.ft), m = d[d.length >> 1], late = d.filter((x) => x > 50).length; say(m < 18 && late <= d.length * 0.02, `${home ? 'homepage' : page}: a picture every ${m.toFixed(1)} ms, ${late} of ${d.length} late`); } await p.context().close(); }
+await b.close(); s.close(); console.log(`speed: ${bad} problems`); process.exitCode = bad ? 1 : 0;

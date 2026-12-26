@@ -1,0 +1,62 @@
+/* The homepage. The 3D fills the glass behind everything; words are pinned over it. */
+@import './base.css';
+#stage { position: fixed; inset: 0; display: block; width: 100%; height: 100lvh; background: #000; }
+#veil { position: fixed; z-index: 0; inset: 0; height: 100lvh; background: #fff; opacity: 0; pointer-events: none; }
+
+/* --- the first seconds: solid until the first real picture is ready behind it ---- */
+html.loading { background: #000; } html.loading :is(header, main) { visibility: hidden; }
+#gate { position: fixed; z-index: 6; inset: 0; height: 100lvh; pointer-events: none; color: #fff; background: #000; } html.shut #gate { visibility: hidden; }
+#gate b { position: absolute; left: 50%; top: 50svh; translate: -50% -50%; white-space: nowrap; font: 700 clamp(24px, 2.6vw, 44px)/1 var(--display); letter-spacing: -.02em; animation: gate .8s .1s both; } @keyframes gate { from { opacity: 0; } }
+#gate i { position: absolute; left: 50%; top: calc(50svh + 38px); width: min(220px, 40vw); height: 2px; translate: -50%; background: rgb(255 255 255 / .22); overflow: hidden; } #gate i::before { content: ''; display: block; height: 100%; background: var(--brand); transform: scaleX(var(--v, 0)); transform-origin: left; transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
+
+/* --- sections: their heights (--h) come from layout.json, which the 3D uses too ------ */
+main { --fg: var(--ink); --bg: #fff; --line: rgb(23 18 15 / .24); position: relative; z-index: 1; overflow-x: clip; color: var(--ink); pointer-events: none; } /* only the header changes tone; every section keeps its own */ main :is(a, button, .side p, .contact-form, .facts) { pointer-events: auto; }
+section { height: calc(var(--h) * 1lvh); padding-inline: var(--gutter); } .pin { position: sticky; top: 0; height: 100svh; }
+main h1 { font-size: clamp(46px, 6.4vw, 124px); line-height: .96; } main h2 { font-size: clamp(38px, 4.6vw, 88px); }
+.words { position: absolute; left: 0; width: min(36vw, 560px); } .words p { margin-top: 22px; max-width: 370px; font-size: clamp(17px, 1.25vw, 20px); }
+.ink { color: transparent; background: linear-gradient(100deg, var(--ink) 0 44%, var(--brand) 49%, #dcd7d3 53% 100%) no-repeat 100% 0 / 230% 100%; -webkit-background-clip: text; background-clip: text; padding-bottom: .08em; }
+
+.hero .pin { display: grid; align-content: end; gap: 26px; padding-bottom: clamp(28px, 5.4svh, 60px); --fg: #fff; --bg: var(--ink); --line: rgb(255 255 255 / .4); color: #fff; } .hero .side { max-width: 420px; } .hero .side p { font-size: clamp(17px, 1.25vw, 20px); } .hero .actions { margin-top: 22px; }
+.made .pin { display: flex; align-items: center; } .made .words { position: relative; }
+.parts .words { top: 18svh; } .parts .set { position: absolute; left: 0; top: 46svh; width: min(330px, 30vw); display: grid; } .parts article { grid-area: 1 / 1; } .parts article p { margin-top: 10px; }
+.night .pin { --fg: #fff; --bg: var(--ink); --line: rgb(255 255 255 / .36); color: #fff; isolation: isolate; } .night .words { bottom: clamp(28px, 8svh, 84px); }
+/* .haze on .words clears the ground behind them when the picture is busy there. --haze: how strongly */
+.haze { isolation: isolate; --clear: color-mix(in srgb, var(--bg) var(--haze, 74%), transparent); } .haze::before { content: ''; position: absolute; z-index: -1; inset: -34svh -26vw -34svh calc(var(--gutter) * -1); background: radial-gradient(farthest-side at 26% 50%, var(--clear) 45%, transparent); }
+.steps { list-style: none; padding: 0; margin-top: 28px; max-width: 370px; } .steps li { display: flex; align-items: center; min-height: 42px; font-weight: 600; opacity: calc(.4 + .6 * var(--p, 1)); background: linear-gradient(var(--brand), var(--brand)) no-repeat 0 100% / calc(var(--p, 1) * 100%) 2px, linear-gradient(rgb(255 255 255 / .28), rgb(255 255 255 / .28)) no-repeat 0 100% / 100% 1px; }
+/* the ending: the form is written on the sheet of paper in the light */
+.end .pin { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 30px clamp(30px, 6vw, 110px); align-content: center; align-items: center; padding: 84px clamp(0px, 5vw, 110px) 64px; color: var(--ink); --fg: var(--ink); --bg: #fff; --line: rgb(23 18 15 / .24); isolation: isolate; }
+.end .pin::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(var(--gutter) * -1); background: rgb(255 253 248 / .86); opacity: var(--p, 1); }
+.end .words { position: static; width: auto; } .end h2 { font-size: clamp(44px, 6vw, 112px); line-height: .94; } .end .words p { margin-top: 18px; } .end .facts { margin-top: 26px; } .short { display: none; }
+.legal { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; flex-wrap: wrap; gap: 0 22px; align-items: center; font-size: 14.5px; color: #4d443e; } .legal span { margin-right: auto; } /* Too short for a form? Then buttons take its place, but never while someone is typing: some phones make the page shorter when the keyboard opens */
+.legal a { color: inherit; padding: 9px 0; text-underline-offset: 4px; }
+
+#running { position: fixed; z-index: 7; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 6px 8px 6px 20px; overflow: hidden; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; } #running i { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--brand); transform: scaleX(0); transform-origin: left; } #running button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: rgb(255 255 255 / .16); color: inherit; font: inherit; cursor: pointer; }
+#result { position: fixed; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, calc(100vw - 32px)); max-height: calc(100svh - 32px); overflow: auto; padding: 32px; background: #fff; color: var(--ink); --fg: var(--ink); --bg: #fff; --line: rgb(23 18 15 / .24); box-shadow: 0 0 0 100vmax rgb(10 7 5 / .6); } #result p { margin: 12px 0 20px; }
+
+/* --- upright phones and tablets: words above, the object below them ------------------------------- */
+@media (max-width: 760px) and (max-aspect-ratio: 3/2), (max-aspect-ratio: 4/5) {
+  main h1 { font-size: clamp(42px, min(12.4vw, 8.4svh), 112px); } main h2 { font-size: clamp(34px, min(10vw, 7svh), 88px); }
+  .made .pin { display: block; } main .pin .words { position: absolute; left: 0; right: 0; top: calc(82px + 2svh); bottom: auto; width: auto; } /* every scene, new ones too */
+  .haze::before { inset: -100svh calc(var(--gutter) * -1) -7svh; background: linear-gradient(var(--clear) calc(100% - 9svh), transparent); } .words p { margin-top: 14px; max-width: 460px; }
+  .hero .pin { gap: 16px; padding-bottom: clamp(20px, 3.4svh, 40px); } .hero .side p { max-width: 440px; } .hero .actions { margin-top: 16px; }
+  .hero .pin::before { content: ''; position: absolute; z-index: -1; inset: 40% calc(var(--gutter) * -1) 0; background: linear-gradient(rgb(6 4 3 / 0), rgb(6 4 3 / .82) 60%); }
+  .parts .set { top: auto; bottom: clamp(20px, 4svh, 60px); width: auto; right: 0; } .parts .set::before { content: ''; position: absolute; inset: -26px calc(var(--gutter) * -1) -80px; background: linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / .94) 34px); } .parts article { position: relative; max-width: 460px; }
+  .steps { margin-top: 14px; }
+  main .end .words { position: static; } .end .pin { grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: center; padding: 74px 0 58px; } .end h2 { font-size: clamp(34px, min(10.5vw, 6.6svh), 84px); } .end h2 br { display: none; } .end .words p { margin-top: 8px; max-width: none; } .end .facts, .legal span { display: none; } .legal { gap: 0 18px; justify-content: space-between; } .contact-form .foot-row { margin-top: 16px; }
+}
+@media (max-width: 760px) and (max-height: 700px) and (max-aspect-ratio: 3/2) { .end .line { padding-top: 18px; } .end .line > span { top: 27px; } .end .line:is(:focus-within, .full-of, .pickme) > span { transform: translateY(-24px) scale(.82); } .end .line :is(input, select) { height: 40px; } .end .line textarea { min-height: 58px; } .end .line.pickme::before { top: 32px; } .words p { font-size: 16.5px; line-height: 1.45; } }
+@media (max-width: 760px) and (max-height: 600px) and (max-aspect-ratio: 3/2) { .words .actions:not(.short) { display: none; } .end:not(:has(form :focus)) .contact-form { display: none; } .end:not(:has(form :focus)) .short { display: flex; } .hero .side p { font-size: 16px; line-height: 1.4; } .steps li { min-height: 36px; } }
+/* --- phones lying down: words left, object right, and buttons instead of a form that cannot fit ------- */
+@media (max-height: 540px) and (min-aspect-ratio: 3/2) {
+  main h1 { font-size: clamp(34px, 12svh, 62px); } main h2 { font-size: clamp(28px, 10svh, 50px); } .words { width: 44vw; } .words p { margin-top: 10px; max-width: 340px; font-size: 16px; line-height: 1.4; }
+  .hero .pin { gap: 10px; padding-bottom: 16px; } .hero .side { max-width: 330px; } .hero .side p { font-size: 15.5px; line-height: 1.4; } .hero .actions { margin-top: 12px; } .hero .btn { min-height: 44px; }
+  .made .pin { display: block; } main .pin .words { position: absolute; top: 72px; } /* every scene, new ones too */ .parts .set { top: auto; bottom: 18px; width: 40vw; } .parts article p { font-size: 15.5px; line-height: 1.4; margin-top: 6px; }
+  main .night .words { top: auto; bottom: 16px; } .steps { margin-top: 8px; } .steps li { min-height: 32px; font-size: 15.5px; }
+  .end .pin { padding: 66px 0 44px; } .end h2 { font-size: clamp(28px, 11svh, 52px); } .end h2 br { display: none; } .end:not(:has(form :focus)) .contact-form { display: none; } .end:not(:has(form :focus)) .short { display: flex; margin-top: 16px; } .end .short .btn:not(.fill) { display: none; } .end .facts { grid-column: 2; margin: 0; } .end .words { display: contents; } .end .words > :not(.facts) { grid-column: 1; } .end .pin { align-content: center; gap: 8px 40px; } .end .words p { margin: 0; } .end .facts { grid-row: 1 / 4; } .end .facts :is(dt, dd) { padding: 7px 0; } .end .facts dt { padding-right: 20px; } .legal { bottom: 4px; }
+}
+@media (max-height: 310px) and (min-aspect-ratio: 3/2) { main .pin .words { top: 62px; } main .night .words { top: 62px; bottom: auto; } main h2 { font-size: 27px; } .words p { font-size: 15.5px; line-height: 1.35; } .words .actions { margin-top: 12px; } .steps li { min-height: 28px; } }
+@media (min-aspect-ratio: 21/10) and (min-width: 1700px) { main { --gutter: clamp(60px, 9vw, 420px); } } /* very wide monitors: words stay within reach of the picture */
+
+/* --- no 3D on this device: the same story, told with photographs of it (npm run photos) ------------------ */
+.flat #stage, .flat #veil, .flat #gate { display: none; } .flat main > section { height: auto; padding: 0; } .flat .legal { left: var(--gutter); right: var(--gutter); } .flat .set::before { display: none; } .flat .pin { overflow: clip; position: relative; height: auto; min-height: 100svh; padding-inline: var(--gutter); background: var(--pic) center / cover; isolation: isolate; }
+.flat .words { padding-inline: var(--gutter); } .flat .end .words, .flat .hero .words { padding-inline: 0; } .flat .parts .pin { display: grid; align-content: start; gap: 30px; padding-block: 110px 60px; background: #fff; } .flat .parts .pin > * { position: static; width: auto; max-width: 520px; padding: 0; } .flat .parts .set { gap: 26px; } .flat .parts article { grid-area: auto; } .flat .parts .pin::after { content: ''; height: 60svh; background: var(--pic) center / contain no-repeat; }

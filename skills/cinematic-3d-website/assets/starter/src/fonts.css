@@ -1,0 +1,4 @@
+/* The only place where typefaces are chosen. Pick a pair for this client, install it with npm (@fontsource-variable/...), and point these at the new files.
+   font-display: block, because the page waits for its fonts behind the opening. Nothing ever changes shape in front of the visitor. */
+@font-face { font-family: 'Display'; src: url(@fontsource-variable/funnel-display/files/funnel-display-latin-wght-normal.woff2) format('woff2'); font-weight: 300 800; font-display: block; }
+@font-face { font-family: 'Text'; src: url(@fontsource-variable/funnel-sans/files/funnel-sans-latin-wght-normal.woff2) format('woff2'); font-weight: 300 800; font-display: block; }

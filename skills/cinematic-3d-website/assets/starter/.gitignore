@@ -1,0 +1,8 @@
+node_modules
+dist
+checks/out
+blender/out
+__pycache__
+*.blend1
+.env*
+.DS_Store
